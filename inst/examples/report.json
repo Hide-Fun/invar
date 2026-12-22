@@ -1,0 +1,255 @@
+{
+  "schema_version": "1.0",
+  "evaluator": {
+    "invar": "0.0.0.9000",
+    "r": "4.6.0"
+  },
+  "coverage": {
+    "mode": "full",
+    "selected": [
+      "sample_identity"
+    ],
+    "skipped": [],
+    "decisions": [
+      {
+        "contract_id": "sample_identity",
+        "reasons": [
+          "full_requested"
+        ]
+      }
+    ],
+    "removed": [],
+    "evidence": [],
+    "limitations": []
+  },
+  "manifest": [
+    {
+      "contract_id": "sample_identity",
+      "source": {
+        "path": "contracts/samples.R",
+        "md5": "9347ecf31191531127454910b9a4be2d"
+      },
+      "artifacts": [
+        {
+          "alias": "raw",
+          "path": "rawdata/samples.csv",
+          "role": "input",
+          "producer": null,
+          "reader": {
+            "format": "csv",
+            "encoding": "UTF-8",
+            "sep": ",",
+            "quote": "\"",
+            "header": true,
+            "dec": ".",
+            "comment": "",
+            "trim": false,
+            "columns": [
+              {
+                "name": "sample_id",
+                "type": "character"
+              },
+              {
+                "name": "site_id",
+                "type": "character"
+              }
+            ],
+            "na": [
+              "NA"
+            ]
+          },
+          "md5": "e73bcc19e74a5462185867e8809ba6e7"
+        },
+        {
+          "alias": "clean",
+          "path": "results/clean_samples.csv",
+          "role": "output",
+          "producer": null,
+          "reader": {
+            "format": "csv",
+            "encoding": "UTF-8",
+            "sep": ",",
+            "quote": "\"",
+            "header": true,
+            "dec": ".",
+            "comment": "",
+            "trim": false,
+            "columns": [
+              {
+                "name": "sample_id",
+                "type": "character"
+              },
+              {
+                "name": "site_id",
+                "type": "character"
+              }
+            ],
+            "na": [
+              "NA"
+            ]
+          },
+          "md5": "56493592bd928088b5859976baf0d9a5"
+        }
+      ],
+      "checks": [
+        {
+          "id": "raw_key",
+          "stage": "requires",
+          "kind": "unique_key",
+          "uses": [
+            "raw"
+          ],
+          "parameters": {
+            "by": [
+              "sample_id"
+            ]
+          }
+        },
+        {
+          "id": "clean_key",
+          "stage": "requires",
+          "kind": "unique_key",
+          "uses": [
+            "clean"
+          ],
+          "parameters": {
+            "by": [
+              "sample_id"
+            ]
+          }
+        },
+        {
+          "id": "raw_site",
+          "stage": "requires",
+          "kind": "no_missing",
+          "uses": [
+            "raw"
+          ],
+          "parameters": {
+            "columns": [
+              "site_id"
+            ]
+          }
+        },
+        {
+          "id": "clean_site",
+          "stage": "requires",
+          "kind": "no_missing",
+          "uses": [
+            "clean"
+          ],
+          "parameters": {
+            "columns": [
+              "site_id"
+            ]
+          }
+        },
+        {
+          "id": "retained",
+          "stage": "ensures",
+          "kind": "subset_keys",
+          "uses": [
+            "clean",
+            "raw"
+          ],
+          "parameters": {
+            "by": [
+              "sample_id"
+            ]
+          }
+        },
+        {
+          "id": "site_unchanged",
+          "stage": "ensures",
+          "kind": "preserve_mapping",
+          "uses": [
+            "raw",
+            "clean"
+          ],
+          "parameters": {
+            "by": [
+              "sample_id"
+            ],
+            "columns": [
+              "site_id"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "contract_id": "sample_identity",
+      "content": "holds",
+      "assertions": [
+        {
+          "id": "raw_key",
+          "stage": "requires",
+          "columns": [],
+          "verdict": "holds",
+          "code": "ok",
+          "violation_count": 0,
+          "blocking": []
+        },
+        {
+          "id": "clean_key",
+          "stage": "requires",
+          "columns": [],
+          "verdict": "holds",
+          "code": "ok",
+          "violation_count": 0,
+          "blocking": []
+        },
+        {
+          "id": "raw_site",
+          "stage": "requires",
+          "columns": [
+            "site_id"
+          ],
+          "verdict": "holds",
+          "code": "ok",
+          "violation_count": 0,
+          "blocking": []
+        },
+        {
+          "id": "clean_site",
+          "stage": "requires",
+          "columns": [
+            "site_id"
+          ],
+          "verdict": "holds",
+          "code": "ok",
+          "violation_count": 0,
+          "blocking": []
+        },
+        {
+          "id": "retained",
+          "stage": "ensures",
+          "columns": [],
+          "verdict": "holds",
+          "code": "ok",
+          "violation_count": 0,
+          "blocking": []
+        },
+        {
+          "id": "site_unchanged",
+          "stage": "ensures",
+          "columns": [
+            "site_id"
+          ],
+          "verdict": "holds",
+          "code": "ok",
+          "violation_count": 0,
+          "blocking": []
+        }
+      ]
+    }
+  ],
+  "content": "holds",
+  "provenance": {
+    "mode": "off",
+    "outputs": []
+  },
+  "verdict": "holds"
+}

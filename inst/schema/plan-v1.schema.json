@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "invar plan 1.0",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "evaluator", "directory", "scope", "manifest"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "evaluator": {"$ref": "common-v1.schema.json#/$defs/evaluator"},
+    "directory": {"type": ["string", "null"]},
+    "scope": {"$ref": "common-v1.schema.json#/$defs/scope"},
+    "manifest": {"$ref": "common-v1.schema.json#/$defs/manifest"}
+  }
+}

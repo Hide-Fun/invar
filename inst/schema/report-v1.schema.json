@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "invar verification report 1.0",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "evaluator", "coverage", "manifest", "contracts", "content", "provenance", "verdict"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "evaluator": {"$ref": "common-v1.schema.json#/$defs/evaluator"},
+    "coverage": {"$ref": "common-v1.schema.json#/$defs/scope"},
+    "manifest": {"$ref": "common-v1.schema.json#/$defs/manifest"},
+    "content": {"$ref": "#/$defs/verdict"},
+    "verdict": {"$ref": "#/$defs/verdict"},
+    "blocking": {"$ref": "#/$defs/blocking"},
+    "resolves_with": {"type": "string"},
+    "contracts": {"type": "array", "items": {
+      "type": "object", "required": ["contract_id", "content", "assertions"],
+      "properties": {
+        "contract_id": {"type": "string"}, "content": {"$ref": "#/$defs/verdict"},
+        "assertions": {"type": "array", "minItems": 1, "items": {
+          "$ref": "#/$defs/result", "required": ["id", "stage"],
+          "properties": {
+            "id": {"type": "string"}, "stage": {"enum": ["schema", "requires", "ensures"]},
+            "columns": {"type": "array", "items": {"type": "string"}}
+          }
+        }}
+      }
+    }},
+    "provenance": {
+      "type": "object", "required": ["mode", "outputs"],
+      "properties": {
+        "mode": {"enum": ["off", "required"]},
+        "outputs": {"type": "array", "items": {"$ref": "#/$defs/result"}}
+      }
+    }
+  },
+  "$defs": {
+    "verdict": {"enum": ["holds", "not_holds", "undetermined"]},
+    "blocking": {"type": "array", "items": {
+      "type": "object", "required": ["code", "resolves_with"],
+      "properties": {"code": {"type": "string"}, "resolves_with": {"type": "string"}}
+    }},
+    "result": {
+      "type": "object", "required": ["verdict", "code", "violation_count", "blocking"],
+      "properties": {
+        "verdict": {"$ref": "#/$defs/verdict"}, "code": {"type": "string"},
+        "violation_count": {"type": ["integer", "null"], "minimum": 0},
+        "blocking": {"$ref": "#/$defs/blocking"}, "resolves_with": {"type": "string"}
+      },
+      "if": {"properties": {"verdict": {"const": "undetermined"}}},
+      "then": {"required": ["resolves_with"], "properties": {"blocking": {"minItems": 1}}}
+    }
+  }
+}

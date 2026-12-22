@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "name": {"type": "string", "minLength": 1},
+    "names": {"type": "array", "items": {"$ref": "#/$defs/name"}, "uniqueItems": true},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+    "evaluator": {
+      "type": "object", "additionalProperties": false, "required": ["invar", "r"],
+      "properties": {"invar": {"$ref": "#/$defs/name"}, "r": {"$ref": "#/$defs/name"}}
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "selected", "skipped", "decisions", "removed", "evidence", "limitations"],
+      "properties": {
+        "mode": {"enum": ["full", "targeted"]},
+        "selected": {"$ref": "#/$defs/names"},
+        "skipped": {"$ref": "#/$defs/names"},
+        "removed": {"$ref": "#/$defs/names"},
+        "limitations": {"$ref": "#/$defs/names"},
+        "evidence": {"type": "array", "items": {"type": "object"}},
+        "decisions": {"type": "array", "items": {
+          "type": "object", "required": ["contract_id", "reasons"],
+          "properties": {
+            "contract_id": {"$ref": "#/$defs/name"},
+            "reasons": {"$ref": "#/$defs/names", "minItems": 1}
+          }
+        }}
+      },
+      "if": {"properties": {"mode": {"const": "full"}}},
+      "then": {"properties": {"skipped": {"maxItems": 0}}}
+    },
+    "manifest": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["contract_id", "source", "artifacts", "checks"],
+      "properties": {
+        "contract_id": {"$ref": "#/$defs/name"},
+        "source": {"type": ["object", "null"], "required": ["path", "md5"],
+          "properties": {"path": {"$ref": "#/$defs/name"}, "md5": {"$ref": "#/$defs/hash"}}},
+        "artifacts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/artifact"}},
+        "checks": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "required": ["id", "stage", "kind", "uses", "parameters"],
+          "properties": {
+            "id": {"$ref": "#/$defs/name"}, "stage": {"enum": ["requires", "ensures"]},
+            "kind": {"$ref": "#/$defs/name"},
+            "uses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/name"}},
+            "parameters": {"type": ["object", "null"]}
+          }
+        }}
+      }
+    }},
+    "artifact": {
+      "type": "object", "required": ["alias", "path", "role", "reader", "md5", "producer"],
+      "properties": {
+        "alias": {"$ref": "#/$defs/name"}, "path": {"$ref": "#/$defs/name"},
+        "role": {"enum": ["input", "output"]}, "producer": {"type": ["string", "null"]},
+        "md5": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/hash"}]},
+        "reader": {
+          "type": "object",
+          "required": ["format", "encoding", "sep", "quote", "header", "dec", "comment", "trim", "columns", "na"],
+          "properties": {
+            "format": {"const": "csv"}, "encoding": {"const": "UTF-8"},
+            "sep": {"const": ","}, "quote": {"const": "\""}, "header": {"const": true},
+            "dec": {"const": "."}, "comment": {"const": ""}, "trim": {"const": false},
+            "columns": {"type": "array", "items": {
+              "type": "object", "required": ["name", "type"],
+              "properties": {"name": {"$ref": "#/$defs/name"},
+                "type": {"enum": ["character", "double", "integer", "logical"]}}
+            }},
+            "na": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}

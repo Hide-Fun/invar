@@ -1,0 +1,17 @@
+#!/usr/bin/env Rscript
+# The source checkout can run before installation. Only load this package's
+# own R files, never scripts from the target project.
+run <- function() {
+  script <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
+  package <- dirname(dirname(normalizePath(script, mustWork = TRUE)))
+  if (!file.exists(file.path(package, "R", "cli.R"))) return(invar::invar_cli())
+  env <- new.env(parent = baseenv())
+  env$source_version <- read.dcf(file.path(package, "DESCRIPTION"))[1, "Version"]
+  exports <- readLines(file.path(package, "NAMESPACE"))
+  env$source_exports <- sub("^export[(](.*)[)]$", "\\1", grep("^export", exports, value = TRUE))
+  for (file in list.files(file.path(package, "R"), "\\.R$", full.names = TRUE)) {
+    sys.source(file, envir = env)
+  }
+  env$invar_cli()
+}
+quit(status = run(), save = "no")

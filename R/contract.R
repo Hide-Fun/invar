@@ -70,9 +70,13 @@ read_contracts <- function(path = "contracts", root) {
     "Cannot read contract directory.")
   files <- sort(list.files(directory, pattern = "\\.[Rr]$"), method = "radix")
   api <- new.env(parent = baseenv())
-  for (name in getNamespaceExports("invar")) {
-    api[[name]] <- getExportedValue("invar", name)
+  package <- environment(read_contracts)
+  exports <- if (isNamespace(package)) {
+    getNamespaceExports("invar")
+  } else {
+    package$source_exports
   }
+  for (name in exports) api[[name]] <- package[[name]]
   lockEnvironment(api, bindings = TRUE)
   specs <- list()
   for (file in files) {

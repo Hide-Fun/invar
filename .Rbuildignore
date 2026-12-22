@@ -1,0 +1,6 @@
+^AGENTS\.md$
+^ARCHITECTURE\.md$
+^\.astr$
+^work$
+^.*\.Rcheck$
+^invar_.*\.tar\.gz$

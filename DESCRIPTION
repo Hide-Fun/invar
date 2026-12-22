@@ -1,0 +1,17 @@
+Package: invar
+Type: Package
+Title: Executable Data Contracts for R Research Pipelines
+Version: 0.0.0.9000
+Authors@R: person("Hidehito", "Okada", email = "58735730+Hide-Fun@users.noreply.github.com", role = c("aut", "cre"))
+Description: Checks saved research data against independently declared
+    contracts for sample identity, relationships between tables, exclusions
+    and conserved quantities. Reports violations separately from checks
+    that lack sufficient evidence. Optionally uses saved 'astr' audits to
+    select checks after code changes and assess whether output files match
+    observed writes. Checks run without rerunning the analysis pipeline.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: jsonlite, tools, utils
+Suggests: astr, testthat (>= 3.1.7)
+Config/testthat/edition: 3

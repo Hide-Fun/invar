@@ -63,14 +63,21 @@ full_scope <- function(ids, limitation = character()) {
 #' functions. Use [write_plan()] and [read_plan()] for JSON round trips.
 #' @param specs A contract or list of contracts, usually from [read_contracts()].
 #' @param root Explicit project directory.
+#' @param audit,base_audit Saved head and base astr static JSON paths or lists.
+#' @param diff Explicit unified diff lines for those revisions. Use character(0)
+#'   only for identical analyzed sources.
+#' @param previous Comparable previous full report or its JSON path.
+#' @param depth Maximum traversal depth. Reaching it triggers full evaluation.
 #' @return An invar plan with a content manifest and selected scope.
 #' @export
-plan_contracts <- function(specs, root) {
+plan_contracts <- function(specs, root, audit = NULL, base_audit = NULL,
+                           diff = NULL, previous = NULL, depth = 20L) {
+  require_true(nonnegative(depth) && depth == floor(depth))
   root <- root_path(root)
   directory <- attr(specs, "directory")
   specs <- ordered_specs(specs)
   manifest <- manifest_for(specs, root)
-  scope <- full_scope(names(specs))
+  scope <- select_scope(manifest, audit, base_audit, diff, previous, depth)
   plan <- list(schema_version = schema_version, evaluator = versions(),
     directory = directory, scope = scope, manifest = manifest)
   inline <- if (is.null(directory) && !has_custom(manifest)) specs else NULL

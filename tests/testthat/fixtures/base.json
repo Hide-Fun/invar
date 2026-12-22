@@ -1,0 +1,148 @@
+{
+  "schema_version": "0.5.0",
+  "mode": "static",
+  "status": "completed",
+  "root": "/example/base",
+  "tool": {
+    "name": "astr",
+    "version": "0.0.10",
+    "rule_version": "1",
+    "r_version": "4.6.0"
+  },
+  "inputs": {
+    "astr_version": "0.0.10",
+    "schema_version": "0.5.0",
+    "key_version": 2,
+    "r_version": "4.6.0",
+    "os": "unix",
+    "hash_algorithm": "md5",
+    "rules_hash": "00000000000000000000000000000000",
+    "policy_hash": null,
+    "parameters": {},
+    "sources": [
+      {
+        "key": "old.R",
+        "md5": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ]
+  },
+  "meta": {
+    "nondeterministic": {}
+  },
+  "configuration": {
+    "include": [],
+    "exclude": [],
+    "working_directory": "/example/base",
+    "encoding": "UTF-8",
+    "max_expansions": 10
+  },
+  "files": [
+    {
+      "path": "old.R",
+      "type": "file",
+      "size": 50,
+      "modified": null,
+      "link_target": null
+    }
+  ],
+  "scripts": [
+    {
+      "path": "old.R",
+      "key": "old.R",
+      "status": "parsed",
+      "md5": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "definitions": [],
+  "evaluations": [],
+  "diagnostics": [],
+  "exclusions": [],
+  "findings": [],
+  "io": [
+    {
+      "id": "w",
+      "script": "old.R",
+      "key": "writer",
+      "identity_group": "w",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "call": "write.csv",
+      "rule": "write.csv",
+      "operation": "write",
+      "resource": "data",
+      "location": {
+        "line": 1,
+        "column": 1,
+        "end_line": 1,
+        "end_column": 40
+      },
+      "context": [],
+      "evidence": "static",
+      "execution": "not_observed",
+      "binding": "assumed_standard",
+      "path": {
+        "expression": "old.csv",
+        "literal": "old.csv",
+        "resolution": "literal",
+        "anchored_path": "/example/base/old.csv",
+        "base_directory": "/example/base",
+        "reason": null,
+        "candidates": [],
+        "unresolved": []
+      }
+    }
+  ],
+  "graph": {
+    "files": [
+      {
+        "id": "f",
+        "key": "output",
+        "paths": [
+          "/example/base/old.csv"
+        ],
+        "match_path": "/example/base/old.csv",
+        "identity": "prospective_path",
+        "reason": null,
+        "scope": "inside_root",
+        "state": {
+          "exists": false,
+          "type": "missing",
+          "size": null,
+          "modified": null
+        }
+      }
+    ],
+    "accesses": [
+      {
+        "id": "access",
+        "io_id": "w",
+        "candidate_index": 1,
+        "script": "old.R",
+        "operation": "write",
+        "file_id": "f",
+        "contributes": true,
+        "reason": null
+      }
+    ],
+    "dependencies": [],
+    "cycles": [],
+    "unresolved_io_ids": []
+  },
+  "coverage": {
+    "scope": "static_dependencies",
+    "target_code_executed": false,
+    "runtime": "not_requested",
+    "dependency_graph": "static_candidates",
+    "limitations": []
+  },
+  "summary": {
+    "scripts": 1,
+    "scripts_unparsed": 0,
+    "io_candidates": 1,
+    "diagnostics": 0,
+    "graph_files": 1,
+    "dependencies": 0,
+    "cycles": 0,
+    "findings": 0,
+    "warning_findings": 0
+  }
+}

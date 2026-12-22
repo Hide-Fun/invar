@@ -4,12 +4,29 @@
 \alias{plan_contracts}
 \title{Plan evaluation of saved artifacts}
 \usage{
-plan_contracts(specs, root)
+plan_contracts(
+  specs,
+  root,
+  audit = NULL,
+  base_audit = NULL,
+  diff = NULL,
+  previous = NULL,
+  depth = 20L
+)
 }
 \arguments{
 \item{specs}{A contract or list of contracts, usually from [read_contracts()].}
 
 \item{root}{Explicit project directory.}
+
+\item{audit, base_audit}{Saved head and base astr static JSON paths or lists.}
+
+\item{diff}{Explicit unified diff lines for those revisions. Use character(0)
+only for identical analyzed sources.}
+
+\item{previous}{Comparable previous full report or its JSON path.}
+
+\item{depth}{Maximum traversal depth. Reaching it triggers full evaluation.}
 }
 \value{
 An invar plan with a content manifest and selected scope.

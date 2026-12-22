@@ -49,3 +49,26 @@ The CLI writes JSON to stdout or atomically to `--output FILE`. Exit 0
 means all selected checks passed, 1 a confirmed violation, 2 a configuration
 or execution error and 3 undetermined or empty. A violation takes precedence
 over blockers, which remain visible. Skipped checks receive no verdict.
+
+## Optional impact selection
+
+Install a compatible [astr](https://github.com/Hide-Fun/astr) checkout
+with `R CMD INSTALL /path/to/astr` for offline integration tests. The
+adapter uses the exported `impact_audit()` and saved schema 0.5.0. Run
+`testthat::test_local()` with and without astr on the library path.
+
+```r
+plan <- plan_contracts(specs, root, audit = head_json, base_audit = base_json,
+                       diff = readLines(patch), previous = full_report)
+report <- verify_contracts(plan)
+report$coverage
+```
+
+Supply comparable saved audits, a complete unified diff for those revisions
+and a previous full report. Use `character(0)` for identical analysis
+sources. The caller is responsible for revision correspondence. The adapter
+checks for omitted changed script paths, traces both graphs and independently
+compares contract definitions, reader settings and artifact hashes. Custom
+checks always run. Review removed IDs. Missing, ambiguous or depth-limited
+evidence triggers a full check. Static candidate edges cannot prove complete
+lineage. A targeted pass applies only to the selected scope.

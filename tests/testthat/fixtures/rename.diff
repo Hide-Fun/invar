@@ -1,0 +1,8 @@
+diff --git a/old.R b/new.R
+rename from old.R
+rename to new.R
+--- a/old.R
++++ b/new.R
+@@ -1 +1 @@
+-write.csv(data, "old.csv")
++write.csv(data, "new.csv")

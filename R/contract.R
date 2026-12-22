@@ -31,8 +31,8 @@ contract <- function(id, description, artifacts, requires = list(), ensures) {
   checks <- c(requires, ensures)
   require_true(!anyDuplicated(names(checks)), "Duplicate assertion name.")
   for (p in checks) {
-    require_true(inherits(p, "invar_predicate") &&
-      all(p$uses %in% names(artifacts)), "Invalid assertion or unknown alias.")
+    validate_predicate(p)
+    require_true(all(p$uses %in% names(artifacts)), "Unknown alias.")
   }
   structure(list(
     id = id, description = description, artifacts = artifacts,
@@ -93,4 +93,29 @@ read_contracts <- function(path = "contracts", root) {
     }
   }
   structure(ordered_specs(specs), directory = path)
+}
+
+# S3 declarations can be edited after construction. Re-run the same
+# constructors before planning, without dispatching to arbitrary names.
+validate_predicate <- function(p) {
+  require_true(inherits(p, "invar_predicate") && scalar_string(p$kind))
+  kinds <- list(
+    unique_key = unique_key, no_missing = no_missing, has_columns = has_columns,
+    column_type = column_type, subset_keys = subset_keys, same_keys = same_keys,
+    preserve_mapping = preserve_mapping, accounted_exclusions = accounted_exclusions,
+    expected_nrow = expected_nrow, same_nrow = same_nrow, same_sum = same_sum,
+    same_group_totals = same_group_totals, equal_within = equal_within
+  )
+  if (p$kind == "custom") {
+    expected <- assertion(p$uses, p$check)
+  } else {
+    constructor <- kinds[[p$kind]]
+    require_true(is.function(constructor), "Unknown predicate.")
+    args <- p$params
+    if (p$kind %in% c("column_type", "same_sum", "same_group_totals", "equal_within")) {
+      names(args)[names(args) == "columns"] <- "column"
+    }
+    expected <- do.call(constructor, c(as.list(p$uses), args), quote = TRUE)
+  }
+  require_true(identical(expected, p), "Invalid predicate parameters.")
 }

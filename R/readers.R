@@ -41,6 +41,12 @@ typed_field <- function(x, type) {
   require_true(all(grepl(decimal, x[present])))
   result <- as.double(x)
   require_true(all(is.finite(result[present])))
+  # Large integer tokens may round to another integer in a double.
+  large <- present & abs(result) >= 2^53 & grepl("^[+-]?[0-9]+$", x)
+  if (any(large)) {
+    digits <- sub("^[+-]?0*", "", x[large])
+    require_true(all(sprintf("%.0f", abs(result[large])) == digits))
+  }
   zero <- present & result == 0
   require_true(!any(grepl("[1-9]", sub("[Ee].*$", "", x[zero]))))
   result
@@ -82,6 +88,7 @@ read_artifact <- function(path, reader, expected) {
 table_cache <- function(specs, root, manifest) {
   root <- root_path(root)
   entries <- new.env(parent = emptyenv())
+  readers <- list()
   bindings <- lapply(specs, function(spec) {
     records <- manifest[[spec$id]]$artifacts
     aliases <- vapply(records, `[[`, "", "alias")
@@ -90,9 +97,14 @@ table_cache <- function(specs, root, manifest) {
       path <- resolve_path(root, a$path)
       hash <- records[[match(alias, aliases)]]$md5
       if (is.null(hash)) hash <- NA_character_
-      config <- a$reader
-      config$columns <- as.list(config$columns)
-      key <- paste(hash, jsonlite::toJSON(config, auto_unbox = FALSE))
+      # Intern reader configurations directly so long column lists do not
+      # exceed R's symbol length limit or depend on JSON name encoding.
+      config <- which(vapply(readers, identical, logical(1), a$reader))
+      if (!length(config)) {
+        config <- length(readers) + 1L
+        readers[[config]] <<- a$reader
+      }
+      key <- paste(hash, config)
       entry <- entries[[key]]
       if (is.null(entry)) entry <- list(count = 0L)
       entry$count <- entry$count + 1L

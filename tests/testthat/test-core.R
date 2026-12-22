@@ -44,3 +44,43 @@ test_that("contract files are isolated, scoped and checked before reading", {
     expect_error(resolve_path(root, "outside/x"))
   }
 })
+
+test_that("a changed declaration is rejected before reading or evaluating", {
+  spec <- contract("id", "count", list(x = csv("absent.csv")),
+    ensures = list(check = same_sum("x", "x", "z")))
+  spec$ensures$check$params$atol <- -1
+  expect_error(plan_contracts(spec, example_root()), "tolerance")
+  spec$ensures$check$kind <- "other"
+  expect_error(plan_contracts(spec, example_root()), "Unknown predicate")
+})
+
+test_that("cache respects reader configuration and changes after binding", {
+  root <- project_copy()
+  path <- "rawdata/samples.csv"
+  types <- list(text = csv(path), number = csv(path, c(sample_id = "integer")))
+  spec <- contract("check", "typed", types, ensures = list(
+    text = column_type("text", "sample_id", "character"),
+    number = column_type("number", "sample_id", "integer")
+  ))
+  expect_equal(verify_contracts(plan_contracts(spec, root))$verdict, "holds")
+  specs <- ordered_specs(spec)
+  fetch <- table_cache(specs, root, by_contract(manifest_for(specs, root)))
+  writeLines("sample_id,site_id\n003,C", file.path(root, path))
+  expect_identical(fetch("check")$text$error, "artifact_changed")
+})
+
+test_that("UTF-8 names and explicit missing tokens stay distinct", {
+  path <- tempfile()
+  writeLines(enc2utf8(c("\ufeff\u6a19\u672c,ok", "001,TRUE", "NA,FALSE", ",?")), path,
+    useBytes = TRUE)
+  table <- read_table(path, csv("x", c(ok = "logical"), na = "?")$reader)$data
+  expect_identical(table[["\u6a19\u672c"]], c("001", "NA", ""))
+  expect_identical(table$ok, c(TRUE, FALSE, NA))
+})
+
+test_that("numeric conversions reject overflow, underflow and rounded integer tokens", {
+  expect_error(typed_field("9007199254740993", "double"))
+  expect_error(typed_field("1e309", "double"))
+  expect_error(typed_field("1e-400", "double"))
+  expect_identical(typed_field("+09007199254740992", "double"), 2^53)
+})

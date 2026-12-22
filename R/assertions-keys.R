@@ -46,7 +46,7 @@ tuple_ids <- function(tables, by) {
   if (!all(vapply(types, identical, logical(1), types[[1L]]))) return(NULL)
   sizes <- vapply(keys, nrow, integer(1))
   codes <- lapply(by, function(name) {
-    x <- do.call(c, lapply(keys, `[[`, name))
+    x <- do.call(c, unname(lapply(keys, `[[`, name)))
     match(x, unique(x))
   })
   idx <- do.call(order, c(unname(codes), list(method = "radix")))

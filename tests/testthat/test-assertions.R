@@ -79,3 +79,10 @@ test_that("custom results are bounded by the result protocol", {
   expect_equal(check(function(a) list(verdict = "not_holds",
     violation_count = 3))$violation_count, 3)
 })
+
+test_that("key comparisons do not treat alias names as function arguments", {
+  a <- data.frame(x = "001")
+  b <- data.frame(x = "002")
+  expect_equal(assess(same_keys("recursive", "use.names", "x"),
+    recursive = a, use.names = b)$code, "key_mismatch")
+})

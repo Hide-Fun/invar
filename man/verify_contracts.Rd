@@ -4,10 +4,26 @@
 \alias{verify_contracts}
 \title{Evaluate a contract plan}
 \usage{
-verify_contracts(plan, specs = NULL)
+verify_contracts(
+  plan,
+  runtime_audit = NULL,
+  workspace = NULL,
+  provenance = "off",
+  workspace_from = NULL,
+  specs = NULL
+)
 }
 \arguments{
 \item{plan}{A plan from [plan_contracts()] or [read_plan()].}
+
+\item{runtime_audit}{Saved astr runtime audit path or list.}
+
+\item{workspace}{Explicit saved workspace containing all inspected tables.}
+
+\item{provenance}{Either "off" or "required". Required provenance never
+substitutes files from the project for missing workspace artifacts.}
+
+\item{workspace_from}{Original absolute workspace path for a moved workspace.}
 
 \item{specs}{Original inline definitions if they contain custom checks.}
 }

@@ -79,13 +79,17 @@ read_artifact <- function(path, reader, expected) {
 
 # Cache entries are shared only across identical reader and content pairs.
 # Reference counts cover each alias, including repeated paths.
-table_cache <- function(specs, root) {
+table_cache <- function(specs, root, manifest) {
   root <- root_path(root)
   entries <- new.env(parent = emptyenv())
   bindings <- lapply(specs, function(spec) {
-    lapply(spec$artifacts, function(a) {
+    records <- manifest[[spec$id]]$artifacts
+    aliases <- vapply(records, `[[`, "", "alias")
+    bindings <- lapply(aliases, function(alias) {
+      a <- spec$artifacts[[alias]]
       path <- resolve_path(root, a$path)
-      hash <- file_hash(path)
+      hash <- records[[match(alias, aliases)]]$md5
+      if (is.null(hash)) hash <- NA_character_
       config <- a$reader
       config$columns <- as.list(config$columns)
       key <- paste(hash, jsonlite::toJSON(config, auto_unbox = FALSE))
@@ -95,6 +99,8 @@ table_cache <- function(specs, root) {
       entries[[key]] <- entry
       list(key = key, path = path, hash = hash, reader = a$reader)
     })
+    names(bindings) <- aliases
+    bindings
   })
   function(id) {
     lapply(bindings[[id]], function(b) {

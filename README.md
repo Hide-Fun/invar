@@ -72,3 +72,29 @@ compares contract definitions, reader settings and artifact hashes. Custom
 checks always run. Review removed IDs. Missing, ambiguous or depth-limited
 evidence triggers a full check. Static candidate edges cannot prove complete
 lineage. A targeted pass applies only to the selected scope.
+
+## Required write provenance
+
+```r
+report <- verify_contracts(plan, runtime_audit = runtime_json,
+                           workspace = observed_workspace,
+                           provenance = "required")
+report$content
+report$provenance
+report$coverage
+```
+
+Use an existing completed runtime audit (schema 0.5.0 or 0.4.2) with
+output hashes and the corresponding saved workspace. If moved, supply
+`workspace_from` with the recorded absolute workspace path. All input
+and output tables then come from the supplied workspace. A different
+workspace manifest forces a full evaluation of a targeted plan.
+Designate outputs with `csv(..., role = "output")`. Optionally specify
+`producer = "scripts/clean.R"` to require a unique matching write site.
+
+A hash mismatch against an unambiguous final write is a violation.
+Missing hashes, uncertain histories, incomplete observations, missing
+workspace bytes and unavailable producer evidence leave provenance
+undetermined. Review the reported run, operation and version IDs.
+A matching write establishes neither complete read lineage nor freshness
+relative to subsequent script edits. No audit is launched by invar.

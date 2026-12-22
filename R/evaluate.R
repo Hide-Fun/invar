@@ -86,7 +86,7 @@ evaluate_contract <- function(spec, inputs) {
   )
 }
 
-evaluate_specs <- function(specs, root) {
-  fetch <- table_cache(specs, root)
+evaluate_specs <- function(specs, root, manifest = manifest_for(specs, root)) {
+  fetch <- table_cache(specs, root, by_contract(manifest))
   lapply(names(specs), function(id) evaluate_contract(specs[[id]], fetch(id)))
 }

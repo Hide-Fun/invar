@@ -88,3 +88,34 @@ impact_evidence <- function(audit, base_audit, diff, depth) {
   if (!all(changed %in% requested)) return("incomplete_diff")
   evidence
 }
+
+runtime_evidence <- function(input, workspace, workspace_from) {
+  if (is.null(workspace)) return("workspace_unavailable")
+  if (is.null(input)) return("runtime_unavailable")
+  audit <- saved_json(input)
+  if (!isTRUE(audit$schema_version %in% c("0.4.2", "0.5.0")) ||
+      !identical(audit$mode, "runtime") || !identical(audit$tool$name, "astr")) {
+    return("incompatible_runtime")
+  }
+  rt <- audit$runtime
+  if (!identical(audit$status, "completed") ||
+      !identical(audit$coverage$runtime, "completed") ||
+      !isTRUE(audit$coverage$target_code_executed) ||
+      !is.list(rt$issues) || length(rt$issues)) {
+    return("incomplete_observation")
+  }
+  require_true(scalar_string(rt$source_root) && scalar_string(rt$workspace) &&
+    all(vapply(rt[c("files", "versions", "operations", "runs")], is.list, logical(1))))
+  recorded <- rt$workspace
+  if (startsWith(recorded, "{output_dir}/")) {
+    directory <- audit$meta$nondeterministic$runtime$output_directory
+    require_true(scalar_string(directory))
+    recorded <- paste0(directory, substring(recorded, nchar("{output_dir}") + 1L))
+  }
+  if (is.null(workspace_from)) {
+    if (!identical(recorded, workspace)) return("workspace_mapping_required")
+  } else if (!identical(workspace_from, recorded)) {
+    return("workspace_mapping_mismatch")
+  }
+  rt
+}

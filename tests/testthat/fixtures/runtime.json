@@ -1,0 +1,197 @@
+{
+  "schema_version": "0.5.0",
+  "mode": "runtime",
+  "status": "completed",
+  "root": "/example/head",
+  "tool": {
+    "name": "astr",
+    "version": "0.0.10",
+    "rule_version": "1",
+    "r_version": "4.6.0"
+  },
+  "inputs": {
+    "astr_version": "0.0.10",
+    "schema_version": "0.5.0",
+    "key_version": 2,
+    "r_version": "4.6.0",
+    "os": "unix",
+    "hash_algorithm": "md5",
+    "rules_hash": "00000000000000000000000000000000",
+    "policy_hash": null,
+    "parameters": {},
+    "sources": []
+  },
+  "meta": {
+    "nondeterministic": {
+      "runtime": {
+        "output_directory": "/example/observation",
+        "fields": [
+          {
+            "path": [
+              "workspace"
+            ],
+            "value": "/example/observation/workspace"
+          }
+        ]
+      }
+    }
+  },
+  "configuration": {
+    "include": [],
+    "exclude": [],
+    "working_directory": "/example/head",
+    "encoding": "UTF-8",
+    "max_expansions": 10
+  },
+  "files": [],
+  "scripts": [],
+  "definitions": [],
+  "evaluations": [],
+  "diagnostics": [],
+  "exclusions": [],
+  "findings": [],
+  "io": [],
+  "graph": {
+    "files": [],
+    "accesses": [],
+    "dependencies": [],
+    "cycles": [],
+    "unresolved_io_ids": []
+  },
+  "coverage": {
+    "scope": "static_and_R_API",
+    "target_code_executed": true,
+    "runtime": "completed",
+    "dependency_graph": "static_candidates",
+    "limitations": []
+  },
+  "summary": {
+    "scripts": 0,
+    "scripts_unparsed": 0,
+    "io_candidates": 0,
+    "diagnostics": 0,
+    "graph_files": 0,
+    "dependencies": 0,
+    "cycles": 0,
+    "findings": 0,
+    "warning_findings": 0
+  },
+  "runtime": {
+    "plan_file": "plan.json",
+    "events_file": "events.jsonl",
+    "workspace": "{output_dir}/workspace",
+    "source_root": "/example/head",
+    "protection": "macos_write_restricted",
+    "initial_files": [],
+    "runs": [
+      {
+        "id": "run:1",
+        "script": "clean.R",
+        "source_md5": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "status": "succeeded",
+        "reason": null,
+        "working_directory": "{output_dir}/workspace",
+        "args": [],
+        "timeout_seconds": 30,
+        "pid": null,
+        "exit_status": 0,
+        "elapsed_seconds": null,
+        "stdout_file": "out",
+        "stderr_file": "err",
+        "descendants_terminated": [],
+        "cleanup": "process_group_and_known_descendants_stopped"
+      }
+    ],
+    "issues": [],
+    "invocations": [],
+    "operations": [
+      {
+        "id": "operation:9",
+        "invocation_id": null,
+        "target_invocation_id": null,
+        "internal_to": null,
+        "rule": "utils::write.csv",
+        "operation": "write",
+        "resource": "data",
+        "counts_as_access": true,
+        "source": {
+          "path": "clean.R",
+          "location": null,
+          "md5": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "static_io_ids": [],
+          "match": "unique",
+          "caller": null
+        },
+        "call": "write.csv",
+        "run_id": "run:1",
+        "pid": null,
+        "start_sequence": 1,
+        "end_sequence": 2,
+        "status": "returned",
+        "path": {
+          "value": "results/clean_samples.csv",
+          "cwd": "{output_dir}/workspace",
+          "resolved_path": "{output_dir}/workspace/results/clean_samples.csv",
+          "match_path": "{output_dir}/workspace/results/clean_samples.csv",
+          "identity": "prospective_path",
+          "scope": "workspace",
+          "state": null,
+          "relative": true,
+          "reason": null
+        },
+        "path_reason": null,
+        "effect": "replace",
+        "after": {
+          "type": "file",
+          "exists": true,
+          "size": 29,
+          "modified": null
+        },
+        "message": null,
+        "output_hash": "56493592bd928088b5859976baf0d9a5"
+      }
+    ],
+    "static_links": [],
+    "files": [
+      {
+        "id": "runtime-file:1",
+        "observed_path": "{output_dir}/workspace/results/clean_samples.csv",
+        "logical_path": "/example/head/results/clean_samples.csv",
+        "scope": "workspace",
+        "identity": "prospective_path"
+      }
+    ],
+    "versions": [
+      {
+        "id": "version:9",
+        "file_id": "runtime-file:1",
+        "operation_id": null,
+        "kind": "first_observed_state",
+        "previous_version_id": null,
+        "status": "absent_or_unknown",
+        "state": null,
+        "overlapping_operation_ids": []
+      },
+      {
+        "id": "version:10",
+        "file_id": "runtime-file:1",
+        "operation_id": "operation:9",
+        "kind": "replace",
+        "previous_version_id": "version:9",
+        "status": "api_returned",
+        "state": {
+          "type": "file",
+          "exists": true,
+          "size": 29,
+          "modified": null
+        },
+        "overlapping_operation_ids": [],
+        "output_hash": "56493592bd928088b5859976baf0d9a5"
+      }
+    ],
+    "dependencies": [],
+    "overwrites": [],
+    "copied_symlinks": [],
+    "copy_exclusions": []
+  }
+}

@@ -22,6 +22,7 @@ describe_check <- function(pred, id, stage) {
 }
 
 manifest_for <- function(specs, root) {
+  root <- root_path(root)
   hashes <- new.env(parent = emptyenv())
   fingerprint <- function(path) {
     full <- resolve_path(root, path)

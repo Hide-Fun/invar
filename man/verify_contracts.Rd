@@ -14,7 +14,7 @@ verify_contracts(
 )
 }
 \arguments{
-\item{plan}{A plan from [plan_contracts()] or [read_plan()].}
+\item{plan}{A plan from \code{\link[=plan_contracts]{plan_contracts()}} or \code{\link[=read_plan]{read_plan()}}.}
 
 \item{runtime_audit}{Saved astr runtime audit path or list.}
 
@@ -32,5 +32,12 @@ An invar report with coverage, content and provenance.
 }
 \description{
 Recheck the manifest before evaluating. Skipped contracts receive no
-new verdict. Only an explicit call to [write_report()] writes JSON.
+new verdict. Only an explicit call to \code{\link[=write_report]{write_report()}} writes JSON.
+}
+\examples{
+root <- system.file("examples", "project", package = "invar")
+specs <- read_contracts(root = root)
+plan <- plan_contracts(specs, root)
+report <- verify_contracts(plan)
+report$verdict
 }

@@ -16,6 +16,9 @@ static_audit <- function(x) {
   require_true(identical(audit$schema_version, "0.5.0") &&
     identical(audit$tool$name, "astr") && identical(audit$mode, "static") &&
     identical(audit$status, "completed") && scalar_string(audit$root) &&
+    identical(audit$inputs$schema_version, audit$schema_version) &&
+    isTRUE(audit$inputs$key_version %in% c(1L, 2L)) &&
+    scalar_string(audit$inputs$rules_hash) && scalar_string(audit$inputs$astr_version) &&
     is.list(audit$scripts) && is.list(audit$graph$files) &&
     is.list(audit$graph$accesses) && is.list(audit$io) &&
     isTRUE(audit$summary$scripts_unparsed == 0L) &&
@@ -60,6 +63,11 @@ impact_evidence <- function(audit, base_audit, diff, depth) {
   audits <- list(base = static_audit(base_audit), head = static_audit(audit))
   for (key in c("key_version", "rules_hash", "policy_hash", "astr_version")) {
     if (!identical(audits$base$inputs[[key]], audits$head$inputs[[key]])) {
+      return("incompatible_audits")
+    }
+  }
+  for (key in c("include", "exclude", "encoding", "max_expansions")) {
+    if (!identical(audits$base$configuration[[key]], audits$head$configuration[[key]])) {
       return("incompatible_audits")
     }
   }

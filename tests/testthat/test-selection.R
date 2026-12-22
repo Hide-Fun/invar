@@ -82,3 +82,42 @@ test_that("artifacts, definitions, failures and removals independently affect se
   expect_equal(plan$scope$removed, list("old"))
   expect_equal(selection_plan(root, report, diff = "not a patch")$scope$mode, "full")
 })
+
+test_that("stale selection evidence and inconsistent baselines cannot be reused", {
+  root <- selection_project()
+  report <- baseline_report(root)
+  report$contracts[[1]]$assertions[[1]]$verdict <- "undetermined"
+  expect_equal(selection_plan(root, report)$scope$limitations, list("incompatible_baseline"))
+  file <- tempfile()
+  write_report(baseline_report(root), file)
+  plan <- selection_plan(root, file)
+  expect_error(write_plan(plan, file))
+  expect_error(write_report(verify_contracts(plan), file))
+  writeLines("{}", file)
+  expect_error(verify_contracts(plan), "Stale evidence")
+})
+
+test_that("custom predicates run even when all declared files are unchanged", {
+  skip_if_not_installed("astr")
+  root <- selection_project()
+  cat('contract("extra", "custom", list(x = csv("old.csv")),',
+    'ensures = list(k = assertion("x", function(x) nrow(x) > 0)))\n',
+    file = file.path(root, "contracts", "custom.R"))
+  plan <- selection_plan(root, baseline_report(root))
+  expect_equal(plan$scope$selected, list("extra"))
+  expect_equal(verify_contracts(plan)$content, "holds")
+})
+
+test_that("a saved selection keeps local evidence references relative and protected", {
+  root <- selection_project()
+  file <- file.path(root, "baseline.json")
+  write_report(baseline_report(root), file)
+  plan <- selection_plan(root, file)
+  saved <- tempfile()
+  write_plan(plan, saved)
+  expect_false(grepl(root, json_text(plan), fixed = TRUE))
+  restored <- read_plan(saved, root)
+  expect_error(write_report(verify_contracts(restored), file))
+  writeLines("{}", file)
+  expect_error(read_plan(saved, root), "Stale evidence")
+})

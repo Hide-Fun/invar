@@ -7,6 +7,7 @@
 #' @param by Key fields.
 #' @param columns Fields to check.
 #' @return An assertion declaration for [contract()].
+#' @md
 #' @export
 unique_key <- function(a, by) {
   require_true(scalar_string(a))
@@ -96,6 +97,7 @@ has_columns <- function(a, columns) {
 #' @rdname unique_key
 #' @param column A single field.
 #' @param type Expected CSV type as in [csv()].
+#' @md
 #' @export
 column_type <- function(a, column, type) {
   require_true(scalar_string(a) && scalar_string(column) && scalar_string(type))

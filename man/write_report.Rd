@@ -7,7 +7,7 @@
 write_report(report, file)
 }
 \arguments{
-\item{report}{Result of [verify_contracts()].}
+\item{report}{Result of \code{\link[=verify_contracts]{verify_contracts()}}.}
 
 \item{file}{Output filename. Must not alias a contract or artifact.}
 }

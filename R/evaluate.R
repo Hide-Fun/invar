@@ -79,11 +79,11 @@ evaluate_contract <- function(spec, inputs) {
       ), status)
     }
   }
-  list(
+  with_blockers(list(
     contract_id = spec$id,
     content = aggregate_verdict(vapply(results, `[[`, "", "verdict")),
     assertions = results
-  )
+  ), results)
 }
 
 evaluate_specs <- function(specs, root, manifest = manifest_for(specs, root)) {

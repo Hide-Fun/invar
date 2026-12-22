@@ -38,5 +38,5 @@ An assertion declaration.
 Row bounds are inclusive. Summation never drops missing values.
 Group sets must agree. Elementwise comparisons use row order without
 recycling. For finite values the boundary is
-code{abs(x-y) <= atol + rtol * max(abs(x), abs(y))}.
+\code{abs(x-y) <= atol + rtol * max(abs(x), abs(y))}.
 }

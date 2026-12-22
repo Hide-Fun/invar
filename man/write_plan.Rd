@@ -10,7 +10,7 @@ write_plan(plan, file)
 read_plan(file, root, specs = NULL)
 }
 \arguments{
-\item{plan}{A plan from [plan_contracts()].}
+\item{plan}{A plan from \code{\link[=plan_contracts]{plan_contracts()}}.}
 
 \item{file}{Destination or source filename.}
 

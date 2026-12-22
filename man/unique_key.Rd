@@ -36,14 +36,14 @@ accounted_exclusions(a, b, excluded, by, reason)
 
 \item{column}{A single field.}
 
-\item{type}{Expected CSV type as in [csv()].}
+\item{type}{Expected CSV type as in \code{\link[=csv]{csv()}}.}
 
 \item{excluded}{Alias of the table of excluded keys.}
 
 \item{reason}{Field containing a nonmissing, nonblank reason for each exclusion.}
 }
 \value{
-An assertion declaration for [contract()].
+An assertion declaration for \code{\link[=contract]{contract()}}.
 }
 \description{
 Keys are typed tuples. Missing components and empty character IDs

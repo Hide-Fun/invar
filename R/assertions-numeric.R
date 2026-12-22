@@ -3,7 +3,7 @@
 #' Row bounds are inclusive. Summation never drops missing values.
 #' Group sets must agree. Elementwise comparisons use row order without
 #' recycling. For finite values the boundary is
-#' code{abs(x-y) <= atol + rtol * max(abs(x), abs(y))}.
+#' \code{abs(x-y) <= atol + rtol * max(abs(x), abs(y))}.
 #' @param a,b Artifact aliases.
 #' @param n Exact row count, or NULL when specifying bounds.
 #' @param min,max Optional lower and upper bounds.

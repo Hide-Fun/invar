@@ -18,6 +18,7 @@ predicate <- function(kind, uses, ..., check = NULL) {
 #'   blocks all postconditions of this contract.
 #' @param ensures Nonempty named list of postconditions.
 #' @return A contract declaration.
+#' @md
 #' @export
 contract <- function(id, description, artifacts, requires = list(), ensures) {
   require_true(scalar_string(id) && scalar_string(description))

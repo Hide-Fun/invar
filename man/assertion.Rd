@@ -10,8 +10,8 @@ assertion(uses, check)
 \item{uses}{Unique names of all required artifacts.}
 
 \item{check}{Deterministic function receiving only those named tables.
-Return one logical value or a list with exactly `verdict` ("holds" or
-"not_holds") and `violation_count` (zero or a positive integer,
+Return one logical value or a list with exactly \code{verdict} ("holds" or
+"not_holds") and \code{violation_count} (zero or a positive integer,
 respectively). NA, errors and invalid returns block the check.
 Closures can access untracked state, so these contracts always run.}
 }

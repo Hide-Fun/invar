@@ -11,7 +11,7 @@ contract(id, description, artifacts, requires = list(), ensures)
 
 \item{description}{Explanation of the expectation.}
 
-\item{artifacts}{Named list of [csv()] declarations.}
+\item{artifacts}{Named list of \code{\link[=csv]{csv()}} declarations.}
 
 \item{requires}{Named prerequisites. A failed or blocked prerequisite
 blocks all postconditions of this contract.}

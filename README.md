@@ -38,7 +38,10 @@ the original definitions again via `verify_contracts(plan, specs = specs)`.
 ## Plans and reports
 
 Use `write_plan()` and `read_plan(file, root)` for trusted saved plans.
-Rebuild stale plans. The [plan](inst/examples/plan.json) and
+Rebuild stale plans. In-memory plans check the original evidence files.
+Saved JSON records hashes and project-relative references. For evidence
+outside the project it retains only hashes and traversal results. Rebuild
+the plan if those external inputs change. The [plan](inst/examples/plan.json) and
 [report](inst/examples/report.json) follow the [v1 schemas](inst/schema).
 Keep contract IDs, aliases, column names, paths and reader settings free of
 sensitive values. Reports include these declarations, versions and local

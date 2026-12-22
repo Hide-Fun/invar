@@ -3,7 +3,7 @@ json_text <- function(x, pretty = FALSE) {
     attributes(x) <- list(names = names(x))
   }
   as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null",
-    na = "null", digits = NA, pretty = pretty))
+    na = "null", digits = 17L, pretty = pretty))
 }
 
 protected_paths <- function(plan, root) {
@@ -14,7 +14,9 @@ protected_paths <- function(plan, root) {
     dir <- resolve_path(root, plan$directory)
     paths <- c(paths, file.path(plan$directory, list.files(dir, pattern = "\\.[Rr]$")))
   }
-  vapply(unique(paths), function(path) resolve_path(root, path), "", USE.NAMES = FALSE)
+  inputs <- vapply(unique(paths), function(path) resolve_path(root, path), "",
+    USE.NAMES = FALSE)
+  c(inputs, vapply(attr(plan, "references"), `[[`, "", "path"))
 }
 
 protect_output <- function(file, protected) {
@@ -50,6 +52,7 @@ atomic_json <- function(x, file) {
 #' @param report Result of [verify_contracts()].
 #' @param file Output filename. Must not alias a contract or artifact.
 #' @return The path invisibly.
+#' @md
 #' @export
 write_report <- function(report, file) {
   require_true(inherits(report, "invar_report"))
@@ -69,6 +72,13 @@ write_report <- function(report, file) {
 #'   substitutes files from the project for missing workspace artifacts.
 #' @param workspace_from Original absolute workspace path for a moved workspace.
 #' @return An invar report with coverage, content and provenance.
+#' @examples
+#' root <- system.file("examples", "project", package = "invar")
+#' specs <- read_contracts(root = root)
+#' plan <- plan_contracts(specs, root)
+#' report <- verify_contracts(plan)
+#' report$verdict
+#' @md
 #' @export
 verify_contracts <- function(plan, runtime_audit = NULL, workspace = NULL,
                              provenance = "off", workspace_from = NULL,
@@ -129,7 +139,7 @@ verify_contracts <- function(plan, runtime_audit = NULL, workspace = NULL,
         x$provenance <- aggregate_verdict(vapply(relevant, `[[`, "", "verdict"))
       }
       x$verdict <- aggregate_verdict(c(x$content, x$provenance))
-      x
+      with_blockers(x, c(x$assertions, relevant))
     })
     overall <- aggregate_verdict(c(status, origin$verdict))
   }
@@ -137,8 +147,20 @@ verify_contracts <- function(plan, runtime_audit = NULL, workspace = NULL,
     coverage = scope, manifest = manifest, contracts = results,
     content = status, provenance = origin, verdict = overall)
   if (!length(results)) {
-    report$blocking <- list(list(code = "empty_selection", resolves_with = "evaluate_contracts"))
-    report$resolves_with <- "evaluate_contracts"
+    results <- list(blocked("empty_selection", "evaluate_contracts"))
   }
+  report <- with_blockers(report, c(results, list(origin)))
   structure(report, class = "invar_report", protected = protected)
+}
+
+#' @export
+print.invar_report <- function(x, ...) {
+  cat(json_text(x, pretty = TRUE), "\n", sep = "")
+  invisible(x)
+}
+
+#' @export
+print.invar_plan <- function(x, ...) {
+  cat(json_text(x, pretty = TRUE), "\n", sep = "")
+  invisible(x)
 }

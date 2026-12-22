@@ -72,3 +72,27 @@ test_that("custom errors are redacted and cannot hide other violations", {
   expect_equal(codes(report$contracts[[1]]), c("row_bound", "custom_error"))
   expect_false(grepl("PRIVATE-VALUE", json_text(report)))
 })
+
+test_that("aggregate blockers remain resolvable without exposing local paths", {
+  root <- project_copy()
+  unlink(file.path(root, "rawdata", "samples.csv"))
+  plan <- plan_sample(root)
+  report <- verify_contracts(plan)
+  expect_true(length(report$blocking) > 0L)
+  expect_true("stable_readable_csv" %in% unlist(report$resolves_with))
+  expect_true(length(report$contracts[[1]]$blocking) > 0L)
+  expect_false(any(grepl(root, capture.output(print(report)), fixed = TRUE)))
+  expect_false(any(grepl(root, capture.output(print(plan)), fixed = TRUE)))
+})
+
+test_that("numeric parameter precision survives JSON serialization", {
+  root <- project_copy()
+  bound <- 1 + .Machine$double.eps
+  spec <- contract("x", "precision", list(x = csv("rawdata/samples.csv")),
+    ensures = list(p = same_sum("x", "x", "x", rtol = bound)))
+  plan <- plan_contracts(spec, root)
+  file <- tempfile()
+  write_plan(plan, file)
+  restored <- read_plan(file, root, specs = spec)
+  expect_identical(restored$manifest[[1]]$checks[[1]]$parameters$rtol, bound)
+})

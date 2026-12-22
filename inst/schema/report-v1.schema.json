@@ -11,7 +11,7 @@
     "content": {"$ref": "#/$defs/verdict"},
     "verdict": {"$ref": "#/$defs/verdict"},
     "blocking": {"$ref": "#/$defs/blocking"},
-    "resolves_with": {"type": "string"},
+    "resolves_with": {"$ref": "common-v1.schema.json#/$defs/names", "minItems": 1},
     "contracts": {"type": "array", "items": {
       "type": "object", "required": ["contract_id", "content", "assertions"],
       "properties": {
@@ -33,6 +33,8 @@
       }
     }
   },
+  "if": {"properties": {"verdict": {"const": "undetermined"}}},
+  "then": {"required": ["blocking", "resolves_with"], "properties": {"blocking": {"minItems": 1}}},
   "$defs": {
     "verdict": {"enum": ["holds", "not_holds", "undetermined"]},
     "blocking": {"type": "array", "items": {

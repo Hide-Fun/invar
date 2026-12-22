@@ -17,7 +17,23 @@
         "skipped": {"$ref": "#/$defs/names"},
         "removed": {"$ref": "#/$defs/names"},
         "limitations": {"$ref": "#/$defs/names"},
-        "evidence": {"type": "array", "items": {"type": "object"}},
+        "references": {"type": "array", "items": {
+          "type": "object", "required": ["kind", "path", "md5"],
+          "properties": {
+            "kind": {"enum": ["audit", "base_audit", "previous"]},
+            "path": {"type": ["string", "null"]},
+            "md5": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/hash"}]}
+          }
+        }},
+        "evidence": {"type": "array", "items": {
+          "type": "object", "required": ["version", "path", "depth", "via"],
+          "properties": {
+            "version": {"enum": ["base", "head"]},
+            "path": {"$ref": "#/$defs/name"},
+            "depth": {"type": "integer", "minimum": 0},
+            "via": {"type": "array", "items": {"$ref": "#/$defs/name"}}
+          }
+        }},
         "decisions": {"type": "array", "items": {
           "type": "object", "required": ["contract_id", "reasons"],
           "properties": {

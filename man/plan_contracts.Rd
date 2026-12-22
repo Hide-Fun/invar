@@ -15,7 +15,7 @@ plan_contracts(
 )
 }
 \arguments{
-\item{specs}{A contract or list of contracts, usually from [read_contracts()].}
+\item{specs}{A contract or list of contracts, usually from \code{\link[=read_contracts]{read_contracts()}}.}
 
 \item{root}{Explicit project directory.}
 
@@ -33,5 +33,5 @@ An invar plan with a content manifest and selected scope.
 }
 \description{
 Planning reads fingerprints but executes no checks. A plan contains no
-functions. Use [write_plan()] and [read_plan()] for JSON round trips.
+functions. Use \code{\link[=write_plan]{write_plan()}} and \code{\link[=read_plan]{read_plan()}} for JSON round trips.
 }

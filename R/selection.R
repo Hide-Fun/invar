@@ -22,8 +22,12 @@ comparable_baseline <- function(previous) {
       require_true(all(c("path", "alias", "role", "reader", "md5") %in% names(a)))
     }
     result <- results[[item$contract_id]]
-    require_true(result$content %in% c("holds", "not_holds", "undetermined") &&
-      length(result$assertions) >= length(item$checks))
+    checked <- Filter(function(x) !identical(x$stage, "schema"), result$assertions)
+    verdicts <- vapply(result$assertions, `[[`, "", "verdict")
+    require_true(all(verdicts %in% c("holds", "not_holds", "undetermined")) &&
+      identical(result$content, aggregate_verdict(verdicts)) &&
+      identical(vapply(checked, `[[`, "", "id"), vapply(item$checks, `[[`, "", "id")) &&
+      identical(vapply(checked, `[[`, "", "stage"), vapply(item$checks, `[[`, "", "stage")))
   }
   list(manifest = manifest, results = results)
 }
@@ -74,7 +78,7 @@ select_scope <- function(manifest, audit, base_audit, diff, previous, depth) {
   removed <- setdiff(names(baseline$manifest), ids)
   fallback <- function(reason) {
     scope <- full_scope(ids, reason)
-    scope$removed <- array(removed)
+    scope$removed <- json_array(removed)
     scope
   }
   if (is.null(audit) || is.null(base_audit) || is.null(diff)) {
@@ -94,9 +98,9 @@ select_scope <- function(manifest, audit, base_audit, diff, previous, depth) {
   run <- lengths(reasons) > 0L
   decisions <- lapply(seq_along(ids), function(i) {
     why <- if (run[i]) reasons[[i]] else "unchanged_outside_impact"
-    list(contract_id = ids[i], reasons = array(why))
+    list(contract_id = ids[i], reasons = json_array(why))
   })
-  list(mode = "targeted", selected = array(ids[run]), skipped = array(ids[!run]),
-    decisions = decisions, removed = array(removed), evidence = evidence,
+  list(mode = "targeted", selected = json_array(ids[run]), skipped = json_array(ids[!run]),
+    decisions = decisions, removed = json_array(removed), evidence = evidence,
     limitations = list("static_candidates_only"))
 }

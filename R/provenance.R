@@ -72,6 +72,7 @@ output_evidence <- function(rt, a) {
       !identical(op$operation, "write") || !identical(op$status, "returned") ||
       !identical(op$effect, version$kind) || !isTRUE(op$counts_as_access) ||
       !identical(op$path$scope, "workspace") ||
+      !isTRUE(op$path$identity %in% c("existing_realpath", "prospective_path")) ||
       !identical(op$path$match_path, file$observed_path) ||
       !is.null(op$path_reason) || !is.null(op$path$reason) ||
       !isTRUE(op$end_sequence >= op$start_sequence)) {
@@ -89,6 +90,12 @@ output_evidence <- function(rt, a) {
   # state stale. Sequence numbers are only comparable within one run.
   linked <- unlist(lapply(history, `[[`, "operation_id"), use.names = FALSE)
   for (other in rt$operations) {
+    if (isTRUE(other$operation %in% c("copy", "move"))) {
+      paths <- other$transfer_paths$to
+      if (other$operation == "move") paths <- c(paths, other$transfer_paths$from)
+      if (any(vapply(paths, function(p) identical(p$match_path, file$observed_path),
+        logical(1)))) return(unknown("unresolved_transfer"))
+    }
     if (!isTRUE(other$counts_as_access) ||
         !isTRUE(other$operation %in% c("write", "delete")) ||
         !identical(other$path$match_path, file$observed_path) ||
@@ -125,7 +132,7 @@ check_outputs <- function(manifest, ids, runtime) {
   status <- aggregate_verdict(vapply(outputs, `[[`, "", "verdict"))
   result <- list(mode = "required", outputs = outputs, verdict = status)
   if (!length(outputs)) {
-    result <- c(result, runtime_block("no_selected_output")[c("blocking", "resolves_with")])
+    return(with_blockers(result, list(blocked("no_selected_output", "designated_output"))))
   }
-  result
+  with_blockers(result, outputs)
 }
